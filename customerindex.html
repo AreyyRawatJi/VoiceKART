@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#08111a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VoiceKart Shop">
+<meta name="mobile-web-app-capable" content="yes">
+<title>VoiceKart – Shopkeeper Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#08111a;overscroll-behavior:none}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',system-ui,sans-serif;color:#e8f4f8;display:flex;flex-direction:column;max-width:520px;margin:0 auto;min-height:100vh}
+.header{background:#0d1e2e;border-bottom:1px solid #1e3448;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{display:flex;align-items:center;gap:9px}
+.logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#FFB347,#ff6600);display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-name{font-weight:700;font-size:15px}
+.logo-sub{font-size:10px;color:#5a8a9a}
+.online-dot{width:9px;height:9px;border-radius:50%;background:#00C985;box-shadow:0 0 8px #00C985;flex-shrink:0}
+.alert-pill{background:rgba(255,179,71,0.15);border:1px solid rgba(255,179,71,0.5);border-radius:20px;padding:4px 11px;font-size:10px;font-weight:700;color:#FFB347;cursor:pointer;animation:blink 1.5s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
+ 
+.stats-strip{background:#0d1e2e;border-bottom:1px solid #1e3448;padding:8px 14px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;position:sticky;top:61px;z-index:8}
+.stat-box{text-align:center;padding:8px 4px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:all 0.15s}
+.stat-box:active{transform:scale(0.95)}
+ 
+.tabs{display:flex;background:#0d1e2e;border-bottom:1px solid #1e3448;position:sticky;top:129px;z-index:7}
+.tab{flex:1;padding:11px 0;font-size:12px;font-weight:600;border:none;cursor:pointer;background:transparent;color:#5a8a9a;border-bottom:2px solid transparent;transition:all 0.2s}
+.tab.active{color:#FFB347;border-bottom-color:#FFB347;background:#08111a}
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+ 
+/* ORDERS */
+.orders-wrap{padding:12px}
+.search-input{width:100%;background:#1a2e3e;border:1px solid #2a4a5a;border-radius:10px;padding:10px 14px;color:#e8f4f8;font-size:13px;margin-bottom:12px;-webkit-appearance:none}
+.search-input::placeholder{color:#3a5a6a}
+ 
+.order-card{background:#0d1e2e;border:1px solid #1e3448;border-radius:14px;padding:13px;margin-bottom:10px;cursor:pointer;transition:all 0.15s}
+.order-card:active,.order-card.selected{background:#1a2e3e;border-color:rgba(255,179,71,0.3)}
+.oc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px}
+.oc-name{font-weight:700;font-size:14px}
+.oc-meta{font-size:10px;color:#5a8a9a;margin-top:3px}
+.oc-badges{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.status-badge{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:4px 10px;font-size:10px;font-weight:700}
+.sdot{width:5px;height:5px;border-radius:50%;display:inline-block}
+.type-badge{font-size:9px;background:#1a2e3e;border:1px solid #2a4a5a;border-radius:8px;padding:2px 7px;color:#7ab0c0}
+.oc-pills{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+.item-pill{font-size:10px;color:#7ab0c0;background:#1a2e3e;border:1px solid #2a4a5a;border-radius:8px;padding:3px 8px}
+.advance-btn{width:100%;border-radius:10px;border:1px solid transparent;font-size:12px;font-weight:700;padding:9px;cursor:pointer;transition:all 0.15s}
+.advance-btn:active{transform:scale(0.98)}
+ 
+/* DETAIL */
+.detail-wrap{padding:12px}
+.detail-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.detail-title{font-weight:700;font-size:15px}
+.close-btn{background:#1a2e3e;border:1px solid #2a4a5a;border-radius:8px;color:#5a8a9a;font-size:12px;padding:5px 12px;cursor:pointer}
+.info-block{background:#0d1e2e;border:1px solid #1e3448;border-radius:12px;padding:14px;margin-bottom:10px}
+.ib-title{font-size:10px;font-weight:700;color:#5a8a9a;text-transform:uppercase;letter-spacing:1px;margin-bottom:9px}
+.dp-item-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #1e3448}
+.dp-item-row:last-child{border:none}
+.dp-qty{font-size:13px;font-weight:700;color:#00C985}
+.big-action-btn{width:100%;border:none;border-radius:13px;color:#08111a;font-weight:700;font-size:15px;padding:14px;cursor:pointer}
+.big-action-btn:active{transform:scale(0.98)}
+.done-box{text-align:center;color:#00C985;font-size:13px;padding:12px;background:rgba(0,201,133,0.07);border-radius:11px;border:1px solid rgba(0,201,133,0.2)}
+ 
+/* CUSTOMERS */
+.cust-wrap{padding:12px}
+.section-title{font-size:10px;font-weight:700;color:#5a8a9a;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.cust-card{background:#0d1e2e;border:1px solid #1e3448;border-radius:13px;padding:13px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center}
+.cust-left{display:flex;align-items:center;gap:11px}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#08111a;flex-shrink:0}
+.cust-name{font-weight:600;font-size:13px}
+.cust-detail{font-size:11px;color:#5a8a9a;margin-top:1px}
+.loyal-badge{font-size:9px;background:rgba(255,179,71,0.15);color:#FFB347;border:1px solid rgba(255,179,71,0.3);border-radius:7px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.orders-count{font-size:22px;font-weight:800;color:#00C985;text-align:right}
+.orders-label{font-size:9px;color:#5a8a9a;text-align:right}
+ 
+/* ANALYTICS */
+.analytics-wrap{padding:12px}
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.a-card{background:#0d1e2e;border:1px solid #1e3448;border-radius:12px;padding:14px;text-align:center}
+.a-icon{font-size:24px;margin-bottom:5px}
+.a-num{font-size:24px;font-weight:800;margin-bottom:2px}
+.a-label{font-size:10px;color:#5a8a9a}
+.a-section{background:#0d1e2e;border:1px solid #1e3448;border-radius:12px;padding:14px;margin-bottom:11px}
+.a-sec-title{font-size:10px;font-weight:700;color:#5a8a9a;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.pipe-row{margin-bottom:10px}
+.pipe-top{display:flex;justify-content:space-between;margin-bottom:4px}
+.pipe-label{font-size:12px}
+.pipe-num{font-size:12px;font-weight:700}
+.bar-bg{background:#1a2e3e;border-radius:4px;height:8px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width 0.5s}
+.top-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #1e3448}
+.top-row:last-child{border:none}
+.top-left{display:flex;align-items:center;gap:9px;font-size:12px}
+.top-qty{font-size:12px;font-weight:700;color:#00C985}
+ 
+/* INSTALL BANNER */
+.install-banner{background:linear-gradient(135deg,#FFB347,#ff6600);color:#08111a;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600}
+.install-btn{background:#08111a;color:#FFB347;border:none;border-radius:8px;padding:6px 12px;font-weight:700;font-size:12px;cursor:pointer}
+ 
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#FFB347;color:#08111a;font-weight:700;font-size:13px;padding:10px 22px;border-radius:12px;pointer-events:none;z-index:999;white-space:nowrap;animation:fadeUp 0.25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.slide-in{animation:slideIn 0.2s ease}
+ 
+/* NEW ORDER ANIMATION */
+@keyframes newOrderFlash{0%{border-color:#FFB347}50%{border-color:rgba(255,179,71,0.2)}100%{border-color:#FFB347}}
+.new-order-flash{animation:newOrderFlash 1s ease 3}
+</style>
+</head>
+<body>
+ 
+<div class="install-banner" id="installBanner" style="display:none">
+  <span>📲 Install VoiceKart Shop on your phone!</span>
+  <button class="install-btn" id="installBtn">Install</button>
+</div>
+ 
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🏪</div>
+    <div><div class="logo-name">VoiceKart</div><div class="logo-sub">Shopkeeper Dashboard</div></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <div class="alert-pill" id="alertPill" onclick="this.style.display=&quot;none&quot;">🔔 <span id="alertCount">2</span> New</div>
+    <div class="online-dot"></div>
+  </div>
+</div>
+ 
+<div class="stats-strip" id="statsStrip"></div>
+ 
+<div class="tabs">
+  <button class="tab active" id="tab-orders" onclick="showTab('orders')">📋 Orders</button>
+  <button class="tab" id="tab-customers" onclick="showTab('customers')">👥 Customers</button>
+  <button class="tab" id="tab-analytics" onclick="showTab('analytics')">📊 Analytics</button>
+</div>
+ 
+<div class="content" id="mainContent">
+  <div id="ordersSection">
+    <div class="orders-wrap" id="ordersWrap">
+      <input class="search-input" id="searchInput" placeholder="🔍  Search by name or order ID..." oninput="renderOrders()">
+      <div id="ordersList"></div>
+    </div>
+    <div class="detail-wrap" id="detailWrap" style="display:none"></div>
+  </div>
+  <div id="customersSection" style="display:none"><div class="cust-wrap" id="custWrap"></div></div>
+  <div id="analyticsSection" style="display:none"><div class="analytics-wrap" id="analyticsWrap"></div></div>
+</div>
+ 
+<script>
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('installBanner').style.display='flex';
+});
+document.getElementById('installBtn').onclick = function(){
+  if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(function(){ deferredPrompt=null; document.getElementById('installBanner').style.display='none'; }); }
+};
+ 
+var orders = [
+  {id:'ORD-001',cname:'Priya Sharma',phone:'98765-43210',addr:'12, MG Road, Block A',items:[{n:'Aata (Wheat Flour)',q:2,u:'kg',e:'🌾'},{n:'Doodh (Milk)',q:3,u:'L',e:'🥛'},{n:'Pyaz (Onion)',q:1,u:'kg',e:'🧅'}],status:'new',time:'09:42 AM',type:'delivery'},
+  {id:'ORD-002',cname:'Rajesh Kumar',phone:'91234-56789',addr:'5, Tagore Street',items:[{n:'Chawal (Rice)',q:5,u:'kg',e:'🍚'},{n:'Dal (Lentils)',q:2,u:'kg',e:'🫘'},{n:'Tel (Oil)',q:1,u:'L',e:'🧴'}],status:'preparing',time:'09:18 AM',type:'pickup'},
+  {id:'ORD-003',cname:'Meena Devi',phone:'90000-11111',addr:'Flat 3B, Sunrise Apt',items:[{n:'Sabun (Soap)',q:3,u:'pcs',e:'🧼'},{n:'Shampoo',q:1,u:'ml',e:'🧴'},{n:'Toothpaste',q:2,u:'pcs',e:'🪥'}],status:'ready',time:'08:55 AM',type:'delivery'},
+  {id:'ORD-004',cname:'Amir Shaikh',phone:'99887-66554',addr:'22, Lake View Colony',items:[{n:'Aloo (Potato)',q:3,u:'kg',e:'🥔'},{n:'Tamatar (Tomato)',q:2,u:'kg',e:'🍅'}],status:'new',time:'09:50 AM',type:'pickup'}
+];
+ 
+var customers = [
+  {name:'Priya Sharma',phone:'98765-43210',addr:'12, MG Road, Block A',orders:24,loyal:true,color:'#0088dd'},
+  {name:'Rajesh Kumar',phone:'91234-56789',addr:'5, Tagore Street',orders:17,loyal:true,color:'#00C985'},
+  {name:'Meena Devi',phone:'90000-11111',addr:'Flat 3B, Sunrise Apt',orders:8,loyal:false,color:'#FFB347'},
+  {name:'Amir Shaikh',phone:'99887-66554',addr:'22, Lake View Colony',orders:31,loyal:true,color:'#ff6b6b'}
+];
+ 
+var SC = {
+  new:{label:'New Order',color:'#FFB347',bg:'rgba(255,179,71,0.12)',next:'preparing',nl:'Start Preparing'},
+  preparing:{label:'Preparing',color:'#7B9FFF',bg:'rgba(123,159,255,0.12)',next:'ready',nl:'Mark Ready'},
+  ready:{label:'Ready',color:'#00C985',bg:'rgba(0,201,133,0.12)',next:'delivered',nl:'Mark Delivered'},
+  delivered:{label:'Delivered',color:'#5a8a9a',bg:'rgba(90,138,154,0.12)',next:null,nl:null}
+};
+ 
+var selectedId = null;
+ 
+function getCounts(){ var c={new:0,preparing:0,ready:0,delivered:0}; orders.forEach(function(o){c[o.status]++;}); return c; }
+ 
+function renderStats(){
+  var c=getCounts();
+  var items=[['🆕','New',c.new,'#FFB347'],['⚙️','Prep',c.preparing,'#7B9FFF'],['✅','Ready',c.ready,'#00C985'],['📦','Done',c.delivered,'#5a8a9a']];
+  document.getElementById('statsStrip').innerHTML=items.map(function(it){
+    return '<div class="stat-box"><div style="font-size:16px;margin-bottom:2px">'+it[0]+'</div><div style="font-size:19px;font-weight:800;color:'+it[3]+'">'+it[2]+'</div><div style="font-size:9px;color:#5a8a9a">'+it[1]+'</div></div>';
+  }).join('');
+  document.getElementById('alertCount').textContent = c.new;
+  if(c.new===0) document.getElementById('alertPill').style.display='none';
+}
+ 
+function renderOrders(){
+  var q=(document.getElementById('searchInput').value||'').toLowerCase();
+  var list=orders.filter(function(o){ return !q||(o.cname.toLowerCase().indexOf(q)!==-1||o.id.toLowerCase().indexOf(q)!==-1); });
+  if(list.length===0){ document.getElementById('ordersList').innerHTML='<div style="text-align:center;color:#3a5a6a;padding:30px;font-size:14px">No orders found</div>'; return; }
+  document.getElementById('ordersList').innerHTML=list.map(function(o){
+    var sc=SC[o.status];
+    var pills=o.items.map(function(it){return '<span class="item-pill">'+it.e+' '+it.q+it.u+' '+it.n.split(' ')[0]+'</span>';}).join('');
+    var advBtn=sc.next?'<button class="advance-btn" style="background:'+sc.bg+';border-color:'+sc.color+'40;color:'+sc.color+'" onclick="event.stopPropagation();advanceStatus(\''+o.id+'\')">'+sc.nl+' →</button>':'';
+    return '<div class="order-card'+(selectedId===o.id?' selected':'')+' slide-in" onclick="openDetail(\''+o.id+'\')">'
+      +'<div class="oc-top"><div><div class="oc-name">'+o.cname+'</div><div class="oc-meta">'+o.id+' · '+o.time+'</div></div>'
+      +'<div class="oc-badges"><span class="status-badge" style="background:'+sc.bg+';color:'+sc.color+';border:1px solid '+sc.color+'40"><span class="sdot" style="background:'+sc.color+'"></span>'+sc.label+'</span>'
+      +'<span class="type-badge">'+(o.type==='delivery'?'🚚 Delivery':'🏪 Pickup')+'</span></div></div>'
+      +'<div class="oc-pills">'+pills+'</div>'+advBtn+'</div>';
+  }).join('');
+}
+ 
+function openDetail(id){
+  selectedId=id;
+  var o=orders.find(function(x){return x.id===id;});
+  renderDetail(o);
+  document.getElementById('ordersWrap').style.display='none';
+  document.getElementById('detailWrap').style.display='block';
+}
+ 
+function renderDetail(o){
+  if(!o) o=orders.find(function(x){return x.id===selectedId;});
+  var sc=SC[o.status];
+  var rows=o.items.map(function(it){
+    return '<div class="dp-item-row"><div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:22px">'+it.e+'</span><span>'+it.n+'</span></div><span class="dp-qty">'+it.q+' '+it.u+'</span></div>';
+  }).join('');
+  var actionHtml=sc.next
+    ?'<button class="big-action-btn" style="background:linear-gradient(135deg,'+sc.color+','+sc.color+'99)" onclick="advanceStatus(\''+o.id+'\');renderDetail()">'+sc.nl+' →</button>'
+    :'<div class="done-box">✅ Order Completed</div>';
+  document.getElementById('detailWrap').innerHTML=
+    '<div class="detail-header"><div class="detail-title">Order Details</div><button class="close-btn" onclick="closeDetail()">✕ Back</button></div>'
+    +'<div class="info-block"><div class="ib-title">Customer</div><div style="font-weight:700;font-size:14px;margin-bottom:4px">'+o.cname+'</div><div style="font-size:12px;color:#7ab0c0;margin-bottom:2px">📞 '+o.phone+'</div><div style="font-size:12px;color:#7ab0c0">📍 '+o.addr+'</div></div>'
+    +'<div class="info-block"><div class="ib-title">Items Ordered</div>'+rows+'</div>'
+    +'<div class="info-block"><div class="ib-title">Status & Action</div><div style="margin-bottom:12px"><span class="status-badge" style="background:'+sc.bg+';color:'+sc.color+';border:1px solid '+sc.color+'40"><span class="sdot" style="background:'+sc.color+'"></span>'+sc.label+'</span> <span style="font-size:10px;color:#5a8a9a">· '+(o.type==='delivery'?'🚚 Delivery':'🏪 Pickup')+'</span></div>'+actionHtml+'</div>';
+}
+ 
+function closeDetail(){
+  selectedId=null;
+  document.getElementById('detailWrap').style.display='none';
+  document.getElementById('ordersWrap').style.display='block';
+  renderOrders();
+}
+ 
+function advanceStatus(id){
+  var o=orders.find(function(x){return x.id===id;});
+  if(o&&SC[o.status].next){
+    o.status=SC[o.status].next;
+    showToast(o.cname+' — '+SC[o.status].label);
+    renderStats(); renderOrders(); renderAnalytics();
+    if(selectedId===id) renderDetail(o);
+  }
+}
+ 
+function renderCustomers(){
+  var html='<div class="section-title">Registered Customers</div>'
+    +customers.map(function(c){
+      return '<div class="cust-card"><div class="cust-left"><div class="avatar" style="background:'+c.color+'20;color:'+c.color+'">'+c.name[0]+'</div>'
+        +'<div><div class="cust-name">'+c.name+(c.loyal?'<span class="loyal-badge">⭐ Loyal</span>':'')+'</div><div class="cust-detail">'+c.phone+'</div><div class="cust-detail">'+c.addr+'</div></div></div>'
+        +'<div><div class="orders-count">'+c.orders+'</div><div class="orders-label">orders</div></div></div>';
+    }).join('');
+  document.getElementById('custWrap').innerHTML=html;
+}
+ 
+function renderAnalytics(){
+  var c=getCounts(); var t=orders.length||1;
+  var del=orders.filter(function(o){return o.type==='delivery';}).length;
+  var pku=orders.filter(function(o){return o.type==='pickup';}).length;
+  var grid='<div class="analytics-grid">'
+    +[['📦',orders.length,'Total Orders','#00C985'],['🚚',del,'Deliveries','#7B9FFF'],['🏪',pku,'Pickups','#FFB347'],['👥',customers.length,'Customers','#ff6b6b']].map(function(a){
+      return '<div class="a-card"><div class="a-icon">'+a[0]+'</div><div class="a-num" style="color:'+a[3]+'">'+a[1]+'</div><div class="a-label">'+a[2]+'</div></div>';
+    }).join('')+'</div>';
+  var pipeline='<div class="a-section"><div class="a-sec-title">Order Pipeline</div>'
+    +[['new','New Order','#FFB347'],['preparing','Preparing','#7B9FFF'],['ready','Ready','#00C985'],['delivered','Delivered','#5a8a9a']].map(function(p){
+      var cnt=c[p[0]]; var pct=Math.round((cnt/t)*100);
+      return '<div class="pipe-row"><div class="pipe-top"><span class="pipe-label" style="color:'+p[2]+'">'+p[1]+'</span><span class="pipe-num">'+cnt+'</span></div><div class="bar-bg"><div class="bar-fill" style="width:'+pct+'%;background:'+p[2]+'"></div></div></div>';
+    }).join('')+'</div>';
+  var topItems='<div class="a-section"><div class="a-sec-title">Most Ordered Today</div>'
+    +[['🌾','Aata (Wheat Flour)','7 kg'],['🥛','Doodh (Milk)','12 L'],['🍚','Chawal (Rice)','8 kg'],['🫘','Dal (Lentils)','4 kg'],['🥔','Aloo (Potato)','5 kg']].map(function(ti){
+      return '<div class="top-row"><div class="top-left"><span style="font-size:18px">'+ti[0]+'</span><span>'+ti[1]+'</span></div><span class="top-qty">'+ti[2]+'</span></div>';
+    }).join('')+'</div>';
+  document.getElementById('analyticsWrap').innerHTML=grid+pipeline+topItems;
+}
+ 
+function showTab(t){
+  ['orders','customers','analytics'].forEach(function(s){
+    document.getElementById(s+'Section').style.display=s===t?'block':'none';
+    document.getElementById('tab-'+s).classList.remove('active');
+  });
+  document.getElementById('tab-'+t).classList.add('active');
+  if(t==='customers') renderCustomers();
+  if(t==='analytics') renderAnalytics();
+}
+ 
+function showToast(msg){
+  var el=document.createElement('div');
+  el.className='toast'; el.textContent=msg;
+  document.body.appendChild(el);
+  setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},2500);
+}
+ 
+// Simulate new order arriving after 8 seconds
+setTimeout(function(){
+  var newOrd={id:'ORD-005',cname:'Sneha Gupta',phone:'97777-88888',addr:'Flat 7A, Green Park',items:[{n:'Doodh (Milk)',q:2,u:'L',e:'🥛'},{n:'Dahi (Curd)',q:1,u:'kg',e:'🥣'},{n:'Paneer',q:200,u:'g',e:'🧀'}],status:'new',time:'10:05 AM',type:'delivery'};
+  orders.unshift(newOrd);
+  renderStats(); renderOrders();
+  showToast('🔔 New order from Sneha Gupta!');
+  var alertPill=document.getElementById('alertPill');
+  alertPill.style.display='flex';
+  document.getElementById('alertCount').textContent=getCounts().new;
+}, 8000);
+ 
+if('serviceWorker' in navigator){
+  var swCode='self.addEventListener("install",function(e){e.waitUntil(caches.open("voicekart-shop-v1").then(function(c){return c.addAll(["/"]);}));});self.addEventListener("fetch",function(e){e.respondWith(fetch(e.request).catch(function(){return caches.match(e.request);}));});';
+  var blob=new Blob([swCode],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(function(){});
+}
+ 
+renderStats();
+renderOrders();
+renderAnalytics();
+</script>
+</body>
+</html>
+ 
